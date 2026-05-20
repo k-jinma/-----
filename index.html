@@ -523,6 +523,10 @@
       let particles = [];
       let soundOn = true;
       let audio;
+      const bgm = new Audio("adventure_16bit_full_sound_loop.ogg");
+      bgm.loop = true;
+      bgm.volume = 0.38;
+      bgm.preload = "auto";
 
       function createGrid() {
         return Array.from({ length: ROWS }, () => Array(COLS).fill(EMPTY));
@@ -722,6 +726,7 @@
         paused = false;
         ui.overlay.classList.remove("show");
         ui.status.textContent = "PLAY";
+        syncBgm();
         playTone(520, 0.08, "triangle", 0.04);
       }
 
@@ -746,6 +751,7 @@
         ui.overlayText.textContent = "ラインを消してスピードに乗ろう。";
         ui.overlay.classList.add("show");
         ui.status.textContent = "READY";
+        stopBgm(true);
         draw();
       }
 
@@ -756,6 +762,7 @@
         ui.overlayTitle.textContent = "Paused";
         ui.overlayText.textContent = `${score.toLocaleString()} pts`;
         ui.overlay.classList.toggle("show", paused);
+        syncBgm();
         playTone(paused ? 170 : 390, 0.06, "sine", 0.03);
       }
 
@@ -770,6 +777,7 @@
         ui.overlayTitle.textContent = "Game Over";
         ui.overlayText.textContent = `${score.toLocaleString()} pts`;
         ui.overlay.classList.add("show");
+        stopBgm(true);
         playGameOver();
       }
 
@@ -935,6 +943,19 @@
         if (audio && audio.state === "suspended") audio.resume();
       }
 
+      function syncBgm() {
+        if (soundOn && running && !paused && !ended) {
+          bgm.play().catch(() => {});
+        } else {
+          bgm.pause();
+        }
+      }
+
+      function stopBgm(rewind = false) {
+        bgm.pause();
+        if (rewind) bgm.currentTime = 0;
+      }
+
       function playTone(freq, duration, wave = "sine", gainValue = 0.04) {
         if (!soundOn) return;
         setupAudio();
@@ -984,6 +1005,7 @@
         document.getElementById("soundBtn").addEventListener("click", () => {
           soundOn = !soundOn;
           updateSoundIcon();
+          syncBgm();
           if (soundOn) playTone(520, 0.05, "triangle", 0.04);
         });
 
